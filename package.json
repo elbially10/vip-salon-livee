@@ -1,0 +1,2 @@
+{ "name": "vip-salon-livee", "private": true, "type": "module", "scripts": { "start": "node node-server.js", "test": "node test.js", "deploy": "wrangler deploy" }, "devDependencies": { "wrangler": "^4.0.0" }, "engines": { "node": ">=22.13" },
+  "cloudflare": { "bindings": { "ADMIN_PASSWORD": { "description": "كلمة سر لوحة التحكم. اختار كلمة طويلة من ٨ حروف أو أكتر وماتشاركهاش." } } } }

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مركز تجميل VIP للرجال</title>
+<meta name="description" content="مركز تجميل VIP للرجال في ميت تمامة، منية النصر، الدقهلية. احجز ميعادك، خد دورك، واجمع نقط على كارت VIP باسمك.">
+<meta name="theme-color" content="#0c3b38"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&family=El+Messiri:wght@500;700&family=Readex+Pro:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c3b38;--panel:#082b29;--line:#2f625c;--gold:#f0bfa3;--lite:#f9dcc9;--ivory:#f7ece2;--mute:#b9cfc8;--ink:#0a2a28;--cu:#9a4a28}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.6 'Readex Pro',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'El Messiri','Readex Pro',Tahoma,sans-serif;font-weight:700;line-height:1.3;margin:0;color:var(--lite)}
+h2{font-size:clamp(32px,5vw,46px)}h3{font-size:23px}p{margin:0}
+.band{padding:clamp(28px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sub{color:var(--mute);margin:6px 0 22px;max-width:60ch}
+.note{font-size:14px;color:var(--mute)}
+button,.btn{font:600 16px/1.3 'Readex Pro',Tahoma,sans-serif;min-height:46px;padding:10px 20px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--lite);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.g,button.g{background:var(--gold);color:var(--ink);font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.stripe{height:14px;overflow:hidden}.stripe::before{content:"";display:block;height:14px;width:calc(100% + 90px);margin-inline-start:-88px;animation:pole 3s linear infinite;background:repeating-linear-gradient(-55deg,var(--gold) 0 18px,var(--bg) 18px 36px,var(--ivory) 36px 54px,var(--bg) 54px 72px)}
+[hidden]{display:none!important}
+@keyframes shine{from{background-position:160% 0}to{background-position:-60% 0}}@keyframes pole{to{transform:translateX(-87.9px)}}@keyframes rise{from{opacity:0;transform:translateY(26px)}}@keyframes pop{40%{transform:scale(1.14)}}
+@keyframes deal{from{opacity:0;transform:translate(-160px,-120px) rotate(-50deg)}}
+button,.btn{transition:transform .15s,background-color .2s}button:active,.btn:active{transform:scale(.95)}
+.pop{animation:pop .4s}.deal{animation:deal .55s cubic-bezier(.2,.9,.3,1.15)}
+@supports(animation-timeline:view()){@media(min-width:760px){.sv,.rw,.cut,h2,.now{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}}}
+@media(max-width:759px){section.on>.in{animation:rise .4s ease-out}}
+@media(max-width:759px){body{padding-bottom:78px}[data-v]:not(.on){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+header .in{display:flex;align-items:center;gap:20px;min-height:46px}
+header b{font:700 34px/1 'Bodoni Moda',Didot,serif;letter-spacing:2px;color:transparent;background:linear-gradient(100deg,#f0bfa3 40%,#fff 50%,#f0bfa3 60%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 4s linear infinite;margin-left:auto}
+header a{color:var(--ivory);text-decoration:none;padding:10px 4px}
+header .btn{padding:8px 18px;color:var(--ink)}
+@media(max-width:759px){header a{display:none!important}header .in{justify-content:center}header b{margin:0}}
+#tabs{position:fixed;inset:auto 0 0;z-index:6;display:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:13px;line-height:1.3}
+#tabs::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width:20%;height:3px;background:var(--gold);transform:translateX(calc(var(--t,0)*-100%));transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+#tabs a[aria-current] svg{animation:hop .45s}@keyframes hop{40%{transform:translateY(-7px) scale(1.12)}}
+#tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs a[aria-current]{color:var(--gold);font-weight:800}
+@media(max-width:759px){#tabs{display:flex}}
+</style>
+<header><div class="in"><b dir="ltr">VIP</b><a href="#cuts">القصات</a><a href="#services">الخدمات</a><a href="#queue">الدور</a><a href="#points">النقط</a><a href="#contact">العنوان</a><a class="btn g" href="#book">احجز</a></div></header>
+<main>
+<style>
+.vc{container-type:inline-size;width:100%;max-width:470px;margin:auto;perspective:1100px;color:#3b1710}
+.ff{position:relative;aspect-ratio:1.62;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.fr,.bk2{position:absolute;inset:0;border-radius:5.5cqw;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:2px solid #fdeadd;box-shadow:0 5cqw 9cqw #0208}
+.fr{background:repeating-radial-gradient(circle at 12% 92%,transparent 0 6.4cqw,#a7633f55 6.4cqw 6.8cqw),linear-gradient(135deg,#f6d3bd,#c98464)}
+.fr::after{content:"";position:absolute;inset:-20% auto -20% 0;width:26%;background:#fff;opacity:.4;transform:translateX(-160%) skewX(-18deg);animation:sheen 4s 1.2s ease-in-out infinite}
+@keyframes sheen{0%,45%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(560%) skewX(-18deg)}}
+.cr{position:absolute;top:8%;left:41.500%;width:17%;fill:#3b1710}.big{position:absolute;top:22%;inset-inline:0;text-align:center;font:700 27cqw/1.1 'Bodoni Moda',Didot,serif;letter-spacing:1.5cqw}
+.nm,.cp,.ap{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{bottom:6%;right:7%;max-width:60%;font:700 7.6cqw/1.4 'El Messiri','Readex Pro',sans-serif}.cp{bottom:8%;left:7%;font-weight:600;font-size:max(13px,4.4cqw)}
+.ap{top:72%;top:70%;right:7%;left:7%;font-size:max(13px,3.8cqw);line-height:1.3;font-weight:600}
+.bk2{transform:rotateY(180deg);background:linear-gradient(135deg,#0f4a45,#062120);color:var(--ivory);padding:17cqw 7cqw 5cqw;text-align:right}.bk2::before{content:"";position:absolute;inset:7cqw 0 auto;height:7cqw;background:#f0bfa3}
+.bk2 b{display:block;font:700 8cqw/1.4 'El Messiri','Readex Pro',sans-serif;color:var(--gold)}.bk2 span{display:block;font-size:max(14px,5cqw);line-height:1.5}
+.flip .ff{transform:rotateY(180deg)}
+#home{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 45%,#17605a,#0c3b38 45%,#082b29)}
+#home .in{position:relative;display:grid;grid-template:"t c" auto "b c" auto/1fr 1.05fr;gap:14px 56px;align-items:center;min-height:min(620px,76vh)}
+#home h1{font-size:clamp(31px,5.4vw,68px);line-height:1.25;color:var(--ivory);align-self:end}#ht{grid-area:t;align-self:end}#ht p{font-size:19px;margin-top:8px;color:var(--mute)}#hb{grid-area:b;align-self:start}
+#hw{grid-area:c;background:none;border:0;padding:8px 0;display:block;width:100%;min-height:0;cursor:pointer;animation:land 1.1s cubic-bezier(.2,.9,.3,1.1) backwards;touch-action:pan-y}#hw:active{transform:none}
+@keyframes land{from{opacity:0;transform:translateY(-90vh) rotate(-28deg)}}
+#fl{display:block;animation:flo 6s 1.1s ease-in-out infinite}@keyframes flo{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-14px) rotate(-1deg)}}
+#ti{display:block;transition:transform .25s ease-out}
+#hw .cr{animation:crown .7s 1s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes crown{from{opacity:0;transform:translateY(-34cqw) rotate(-40deg)}}
+#hw .big{animation:big .7s .75s backwards}@keyframes big{from{opacity:0;letter-spacing:14cqw}}
+#ht h1{animation:rise .7s .1s backwards}#ht p{animation:rise .7s .25s backwards}#hb{animation:rise .7s .5s backwards}
+.du{position:absolute;bottom:-12px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;animation:du 9s linear infinite}@keyframes du{10%{opacity:.8}80%{opacity:.35}100%{opacity:0;transform:translate(24px,-640px)}}
+.lkb{width:100%;margin-bottom:12px}.lkt{margin:0 0 14px;font-weight:600;color:var(--lite)}.lkt:empty{display:none}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta .g{animation:glow 2.4s 2s infinite}@keyframes glow{0%{box-shadow:0 0 0 0 #f0bfa399}70%,100%{box-shadow:0 0 0 16px #f0bfa300}}
+#tick{overflow:hidden;background:var(--gold);color:var(--ink);font:700 21px/1 'El Messiri','Readex Pro',sans-serif;padding:13px 0 11px}#tick div{display:flex;width:max-content;animation:run 22s linear infinite}#tick span{padding-left:38px;white-space:nowrap}@keyframes run{to{transform:translateX(50%)}}
+@media(max-width:759px){#home{padding-block:16px 24px}#home .in{grid-template:"t" "c" "b"/minmax(0,1fr);gap:10px;text-align:center;min-height:0}#ht p{font-size:16px;margin-top:2px}#hb label{text-align:right}.cta{justify-content:center}.cta .btn{flex:1}}
+</style>
+<section class="band" id="home" data-v="home"><div id="dust" aria-hidden="true"></div><div class="in">
+<div id="ht"><h1>إنت هنا مش زبون عادي</h1><p id="hp">كارتك جاهز، ناقص اسمك عليه.</p></div>
+<button id="hw" type="button" aria-label="اقلب كارت VIP"><span id="fl"><span id="ti"><div class="vc "><div class="ff"><div class="fr"><svg class="cr" viewBox="0 0 60 32" aria-hidden="true"><path d="M6 31L0 5l15 11L30 0l15 16L60 5l-6 26z"/></svg><b class="big" dir="ltr">VIP</b><span class="ap"></span><span class="nm"></span><span class="cp"></span></div><div class="bk2"><b>ميعادك الجاي</b><span class="bw"></span><b>رصيدك</b><span class="bp"></span></div></div></div></span></span></button>
+<div id="hb"><button type="button" id="mk" class="lkb">اعمل كارتك باسمك</button>
+<div class="cta"><a class="btn g" href="#book">احجز كرسيك</a><a class="btn" href="#queue">خد دور</a></div></div>
+</div></section>
+<div id="tick" data-v="home" aria-hidden="true"><div><span>فيد وكروب</span><span>بومبادور</span><span>فرق جنب</span><span>باز كت</span><span>كيرلي فيد</span><span>تحديد دقن</span><span>موس وفوطة سخنة</span><span>باكدج العريس</span><span>فيد وكروب</span><span>بومبادور</span><span>فرق جنب</span><span>باز كت</span><span>كيرلي فيد</span><span>تحديد دقن</span><span>موس وفوطة سخنة</span><span>باكدج العريس</span><span>فيد وكروب</span><span>بومبادور</span><span>فرق جنب</span><span>باز كت</span><span>كيرلي فيد</span><span>تحديد دقن</span><span>موس وفوطة سخنة</span><span>باكدج العريس</span><span>فيد وكروب</span><span>بومبادور</span><span>فرق جنب</span><span>باز كت</span><span>كيرلي فيد</span><span>تحديد دقن</span><span>موس وفوطة سخنة</span><span>باكدج العريس</span></div></div>
+
+<style>
+.cut h3{color:var(--ink)}#cg.go .cut{animation:cdeal .6s cubic-bezier(.2,.9,.3,1.15) backwards;animation-delay:calc(var(--i)*80ms);animation-timeline:auto}@keyframes cdeal{from{opacity:0;transform:translateY(120px) rotate(14deg) scale(.8)}}
+#cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
+.cut{background:var(--ivory);border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 5px 0 #d08c6b}
+.cut svg,.cut img{display:block;width:100%;aspect-ratio:656/786;border-radius:16px;object-fit:cover;object-position:50% 25%;background:#0f4a45;transition:transform .3s}
+@media(hover:hover){.cut:hover svg,.cut:hover img{transform:translateY(-10px) rotate(-2.5deg) scale(1.03)}}
+.cut h3{font-size:21px;margin:9px 6px 0;overflow-wrap:anywhere}.cut p{font-size:14px;line-height:1.45;color:#44605c;margin:2px 6px 10px;flex:1;overflow-wrap:anywhere}
+.cut button{border-color:var(--ink);color:var(--ink);padding:8px 10px}.cut button.g{background:var(--ink);color:var(--lite)}
+.cut .ed{display:flex;gap:6px;margin-top:6px}.cut .ed button{flex:1;font-size:14px}
+.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+dialog{background:var(--panel);color:var(--ivory);border:1px solid var(--gold);border-radius:18px;padding:22px;width:min(440px,calc(100vw - 32px));max-height:90vh;overflow:auto}dialog h3{margin-bottom:14px}dialog[open]{animation:rise .3s}dialog::backdrop{background:#000b}
+#pv{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-bottom:12px;background:#000}#cfile{padding:10px}#cerr{color:#ffb4a6;font-weight:600}
+@media(max-width:400px){#cg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+</style>
+<section class="band" id="cuts" data-v="cuts"><div class="in"><h2>اختار قصتك</h2><p class="sub" id="cs">اختار اللي يعجبك واحجز بيه. الصور لتوضيح شكل القصة.</p>
+<div id="cg"></div></div></section>
+
+
+<style>
+#services{background:var(--panel)}
+#slist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+#services .in{background:var(--ivory);color:var(--ink);border-radius:180px 180px 18px 18px;padding:46px clamp(20px,5vw,64px) 28px}#services h2{color:var(--ink);text-align:center}#services .sub{color:#44605c;text-align:center;margin-inline:auto}
+.sv{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;border-bottom:1px solid #d5c3b3;padding:14px 0}
+.sv button{color:var(--ink);border-color:var(--ink)}.sv small{display:block;color:#44605c;font-size:14px}.sv strong{font:700 26px/1 'El Messiri','Readex Pro',sans-serif;color:var(--cu);white-space:nowrap}
+.sv button{padding:8px 14px}
+@media(max-width:900px){#slist{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="services" data-v="home"><div class="in"><h2>الخدمات والأسعار</h2><p class="sub" id="sn"></p><div id="slist"></div></div></section>
+
+<style>
+#book .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px 44px;align-items:start}
+fieldset{border:0;margin:0 0 24px;padding:0}legend{font:700 23px/1.3 'El Messiri','Readex Pro',sans-serif;color:var(--lite);padding:0;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-color:var(--line);color:var(--ivory);padding:8px 14px}
+.chips button.jp{animation:pop .35s}.chips button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:800}
+.days{flex-wrap:nowrap;overflow-x:auto;padding:4px 4px 8px}.days button{flex:none;flex-direction:column;gap:0;min-width:74px}.days small{font-size:13px;font-weight:400}
+#times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}#times button{padding:8px 4px}
+label{display:block;margin-bottom:12px;font-weight:600}
+input{display:block;width:100%;margin-top:5px;min-height:48px;padding:8px 14px;border-radius:10px;border:1px solid #6f9c94;background:var(--panel);color:var(--ivory);font:16px 'Readex Pro',Tahoma,sans-serif}
+#tk{background:var(--ivory);color:var(--ink);border-radius:16px;padding:22px;position:sticky;top:84px}
+#tk h3{color:var(--ink)}#tk dl{margin:12px 0;display:grid;grid-template-columns:auto 1fr;gap:5px 16px}#tk dt{color:#44605c}#tk dd{margin:0;text-align:left;font-weight:600}
+#tk .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed #c08a6d;padding-top:12px;margin-bottom:14px}#tk .tot b{display:inline-block;font:700 38px/1 'El Messiri','Readex Pro',sans-serif}
+#tk #send{background:var(--ink);color:var(--lite)}#tk .btn,#tk button{width:100%;margin-top:8px}#tk button{color:var(--ink);border-color:#c08a6d}#ok{grid-column:1/-1;background:var(--gold);color:var(--ink);border-radius:16px;padding:20px}#ok h3{color:var(--ink)}#ok p{margin:6px 0 14px;font-weight:600}#ok .btn{background:var(--ink);color:var(--lite)}
+.chips button:disabled{text-decoration:line-through;opacity:.38}.lk{color:var(--lite)}
+#tk .btn{background:var(--ink);color:var(--lite);border-color:var(--ink)}
+#tk .note{color:#44605c;margin-top:10px}#err{color:#9b1c12;font-weight:800;margin-top:8px}
+#mine{grid-column:1/-1}.bk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:14px 16px;margin-top:10px}.bk div{flex:1 1 230px}.bk small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:900px){#book .in{grid-template-columns:minmax(0,1fr)}#tk{position:static}}
+</style>
+<section class="band" id="book" data-v="book"><div class="in">
+<div><h2>احجز ميعادك</h2><p class="sub">اختار الميعاد، والساعات المحجوزة مقفولة لوحدها.</p>
+<fieldset><legend>الخدمة</legend><div class="chips" id="fs"></div><p id="fc" style="margin-top:10px"></p></fieldset>
+<fieldset id="bf"><legend>الحلاق</legend><div class="chips" id="fb"></div></fieldset>
+<fieldset><legend>اليوم</legend><div class="chips days" id="fd"></div></fieldset>
+<fieldset><legend>الساعة</legend><div class="chips" id="times"></div></fieldset>
+<div style="max-width:380px;margin-bottom:20px"><div class="vc"><div class="ff"><div class="fr"><svg class="cr" viewBox="0 0 60 32" aria-hidden="true"><path d="M6 31L0 5l15 11L30 0l15 16L60 5l-6 26z"/></svg><b class="big" dir="ltr">VIP</b><span class="ap"></span><span class="nm"></span><span class="cp"></span></div></div></div></div></div>
+<aside id="tk"><h3>كارت الحجز</h3><dl id="sum"></dl><div class="tot"><span>الإجمالي</span><b id="tot"></b></div>
+<p id="err" role="alert" hidden></p><button id="send" class="btn">أكّد الحجز</button><p class="note">عندك صورة قصة عاجباك؟ ابعتها للصالون على واتساب.</p></aside>
+<div id="ok" role="status" hidden><h3>حجزك اتسجل</h3><p id="okt"></p><a class="btn g" id="okw" target="_blank" rel="noopener" href="#book">ابعته للصالون على واتساب</a></div>
+<div id="mine"></div>
+</div></section>
+
+<style>
+#queue{background:var(--panel)}
+#queue .in>div{display:grid;grid-template-columns:auto 1fr;gap:20px 44px;align-items:center}
+.now{background:linear-gradient(135deg,#f6d3bd,#c98464);color:#3b1710;border-radius:18px;padding:20px 30px;text-align:center}.now b{display:block;font:700 92px/1 'El Messiri','Readex Pro',sans-serif;color:#3b1710}
+#line{display:flex;gap:10px;overflow-x:auto;padding:12px 2px;list-style:none;margin:0}
+#line li{flex:none;width:66px;height:94px;border-radius:9px;background:var(--ivory);color:var(--ink);display:grid;place-content:center;text-align:center;font:700 30px/1 'El Messiri','Readex Pro',sans-serif}
+#line li.me{background:var(--gold);color:#3b1710;transform:translateY(-8px)}#line li.adv{animation:adv .5s cubic-bezier(.3,1.2,.5,1)}@keyframes adv{from{transform:translateX(-76px)}}#line small{font:600 13px 'Readex Pro',sans-serif}
+#qs{font-size:19px;font-weight:600;margin:4px 0 14px}
+@media(max-width:759px){#line{gap:7px}#line li{width:calc((100% - 28px)/5)}#queue .in>div{grid-template-columns:minmax(0,1fr)}#queue .cta{justify-content:stretch}}
+</style>
+<section class="band" id="queue" data-v="queue"><div class="in"><h2>الدور دلوقتي</h2><p class="sub">خد رقمك من البيت وانزل لما يقرب.</p>
+<div><div class="now">بيتخدم دلوقتي<b id="qn"></b></div><div><ol id="line"></ol><p id="qs" aria-live="polite"></p><div class="cta"><button class="g" id="take">خد دور</button></div></div></div>
+<p class="note" style="margin-top:18px">الأرقام بتتحدث لوحدها كل شوية، سيب الصفحة مفتوحة.</p></div></section>
+
+<style>
+#points .top{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:12px 40px;align-items:center;margin-bottom:22px}#pts{font:700 104px/1 'El Messiri','Readex Pro',sans-serif;color:var(--gold)}
+.bar{height:16px;border-radius:8px;background:#062120;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gold);transition:width .9s cubic-bezier(.2,.9,.3,1)}
+#rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rw{background:var(--ivory);color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:6px}.rw h3{color:var(--ink)}.rw button{color:var(--ink);margin-top:8px}.rw button.g{background:var(--ink);color:var(--lite)}
+@media(max-width:759px){#rw{grid-template-columns:minmax(0,1fr)}#points .top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="points" data-v="points"><div class="in"><h2>نقطك على الكارت</h2><p class="sub">كل ١٠ جنيه بتدفعها بنقطة، والنقط بتتضاف بعد الزيارة.</p>
+<div class="top"><div class="vc pc"><div class="ff"><div class="fr"><svg class="cr" viewBox="0 0 60 32" aria-hidden="true"><path d="M6 31L0 5l15 11L30 0l15 16L60 5l-6 26z"/></svg><b class="big" dir="ltr">VIP</b><span class="ap"></span><span class="nm"></span><span class="cp"></span></div></div></div><div><div id="pts"></div><p id="pn"></p><div class="bar"><i id="pb"></i></div><p class="note">النقط بتنزل لما الصالون يسجل إن الزيارة تمت.</p></div></div><div id="rw"></div></div></section>
+
+<style>
+#contact{background:var(--panel)}#contact .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}#contact h3{margin-bottom:6px}
+footer{padding:22px max(5vw,16px);text-align:center;color:var(--mute);border-top:1px solid var(--line)}.by b{color:var(--gold)}.by a{color:var(--ivory);display:inline-block;padding:8px 14px;font-weight:600;letter-spacing:.5px}
+@media(max-width:759px){#contact .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="stripe" data-v="home"></div>
+<section class="band" id="contact" data-v="home"><div class="in"><div><h3>العنوان</h3><p id="addr"></p></div><div><h3>المواعيد</h3><p id="hrs"></p></div><div><h3>للحجز</h3><a id="wa" class="lk" href="#contact" target="_blank" rel="noopener" dir="ltr" style="display:inline-block;padding:8px 0"></a></div></div></section>
+</main>
+<footer><button id="inst" class="btn g" hidden>نزّل الأبلكيشن على موبايلك</button><button id="out" hidden>اخرج من كارتي</button><p data-v="home" id="nmf">مركز تجميل VIP للرجال. أحدث قصات الشعر العالمية، حلاقة وتصفيف وعناية كاملة.</p><p dir="ltr" class="by">Designed By <b>Mahmoud Elbialy</b><br><a href="tel:+201063468432">01063468432</a></p></footer>
+<style>
+#toast{position:fixed;inset:auto 16px 96px;margin:auto;max-width:440px;background:var(--ivory);color:var(--ink);padding:14px;border-radius:12px;text-align:center;font-weight:600;z-index:8;opacity:0;visibility:hidden;transform:translateY(20px);transition:.25s}#toast.on{opacity:1;visibility:visible;transform:none}
+#off{position:fixed;inset:70px 16px auto;margin:auto;max-width:440px;background:var(--gold);color:var(--ink);padding:14px;border-radius:12px;z-index:8;text-align:center;font-weight:600}#off button{border-color:var(--ink);color:var(--ink);margin-top:8px}footer button{margin:0 6px 12px}
+#dlg .vc{max-width:280px;margin-bottom:16px}
+</style>
+<dialog id="dlg" aria-labelledby="ct"><form id="cform"><div class="vc"><div class="ff"><div class="fr"><svg class="cr" viewBox="0 0 60 32" aria-hidden="true"><path d="M6 31L0 5l15 11L30 0l15 16L60 5l-6 26z"/></svg><b class="big" dir="ltr">VIP</b><span class="ap"></span><span class="nm"></span><span class="cp"></span></div></div></div><h3 id="ct"></h3>
+<label id="cnl">الاسم على الكارت<input id="cname" maxlength="40" autocomplete="name"></label><label>رقم الموبايل<input id="cphone" type="tel" inputmode="tel" autocomplete="username" dir="ltr" style="text-align:right"></label><label>رقم سري<input id="cpin" type="password" inputmode="numeric" maxlength="8" dir="ltr" style="text-align:right"></label>
+<p id="cerr" role="alert"></p><p class="note" id="cnt" style="margin-bottom:14px"></p><div class="cta"><button id="cgo" class="btn g"></button><button type="button" id="cx">إلغاء</button></div><button type="button" id="csw" style="width:100%;margin-top:10px"></button></form></dialog>
+<div id="toast" role="status"></div><div id="off" role="alert" hidden><span id="offt"></span><br><button id="retry">جرّب تاني</button></div>
+<nav id="tabs" aria-label="أقسام الأبلكيشن">
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>الرئيسية</a>
+<a href="#cuts"><svg viewBox="0 0 24 24"><path d="M8.5 15.5L19 3M15.5 15.5L5 3"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="18" r="3"/></svg>القصات</a>
+<a href="#book"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg>الحجز</a>
+<a href="#queue"><svg viewBox="0 0 24 24"><path d="M4 7l10-3 5 15-10 3zM14 4h6v13"/></svg>الدور</a>
+<a href="#points"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.600 3.200 1.200-6.300L3 9.600l6.300-.8z"/></svg>النقط</a></nav>
+<script src="/app.js"></script>
+</body>
+</html>

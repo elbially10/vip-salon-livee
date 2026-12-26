@@ -1,0 +1,8 @@
+{
+  "name": "vip-salon-livee",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "vip-salon", "database_id": "243a22f0-d360-4bb9-be2b-77e7fc020f80" }],
+  "observability": { "enabled": true }
+}
