@@ -4,23 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { open } from './src/node-db.js';
 import { api } from './src/api.js';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), 'public');
-const sq = new DatabaseSync(process.env.DB_FILE || 'vip.db');
-sq.exec('PRAGMA journal_mode=WAL');
-// نفس شكل D1
-const stmt = (q, a = []) => {
-  const args = () => /\?\d/.test(q) ? [Object.fromEntries(a.map((v, i) => ['?' + (i + 1), v]))] : a;
-  return {
-    bind: (...x) => stmt(q, x),
-    first: async () => sq.prepare(q).get(...args()) ?? null,
-    all: async () => ({ results: sq.prepare(q).all(...args()) }),
-    run: async () => { const r = sq.prepare(q).run(...args()); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }
-  };
-};
-const DB = { prepare: q => stmt(q), batch: async l => { sq.exec('BEGIN'); try { for (const s of l) await s.run(); sq.exec('COMMIT'); } catch (e) { sq.exec('ROLLBACK'); throw e; } } };
+const DB = open(process.env.DB_FILE || 'vip.db');
 const env = { DB, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const sec = Object.fromEntries(readFileSync(join(root, '_headers'), 'utf8').split('\n').slice(1).map(l => l.trim()).filter(Boolean).map(l => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));

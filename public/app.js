@@ -68,7 +68,7 @@ function draw() {
   const rows = [['الاسم', ME ? esc(ME.name) : 'لسه'], ['الخدمة', c.x.map(v => esc(v.n)).join(' + ') || 'لسه'], ...(S.cut ? [['القصة', esc(S.cut)]] : []), ['الحلاق', esc(S.b) || 'أي حلاق فاضي'], ['الميعاد', day(S.d) + (S.t !== null ? '، ' + tm(S.t) : '')], ['المدة', ar(c.min) + ' دقيقة تقريبًا']];
   if (c.r) rows.push([esc(c.r.n), c.off ? '− ' + egp(c.off) : esc(rwText(c.r))]);
   $('sum').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join(''); set('tot', egp(c.tot));
-  $('send').textContent = ME ? 'أكّد الحجز' : 'اعمل كارتك وأكّد الحجز';
+  $('send').textContent = ME ? 'أكّد الحجز' : 'ادخل بحسابك وأكّد الحجز';
   $('ok').hidden = !done; if (done) { $('okt').textContent = done.text; $('okw').href = wa(done.msg); }
   $('mine').innerHTML = ME?.bookings.length ? '<h3>حجوزاتي</h3>' + ME.bookings.map(b => `<div class="bk"><div><strong>${esc(b.what)}${b.cut ? '، ' + esc(b.cut) : ''}</strong><small>${day(b.day)} ${tm(b.s)}، ${esc(b.barber)}، ${egp(b.total)}</small><small>${ST[b.status] || ''}${b.status === 'done' ? '، اتضاف ' + ar(Math.floor(b.total / 10)) + ' نقطة' : ''}</small></div>${b.status === 'new' || b.status === 'ok' ? `<button data-x="${b.id}">الغي الحجز</button>` : ''}</div>`).join('') : '';
   // الدور
@@ -84,7 +84,7 @@ function draw() {
   const R = [...C.rewards].sort((a, b) => a.c - b.c), nx = R.find(r => r.c > P);
   $('pn').textContent = !ME ? 'اعمل كارتك وابدأ تجمع نقط من أول زيارة.' : nx ? 'فاضلك ' + ar(nx.c - P) + ' نقطة على ' + nx.n : 'رصيدك يكفي أي مكافأة'; $('pb').style.width = Math.min(100, nx ? P / nx.c * 100 : 100) + '%';
   $('rw').innerHTML = R.map(r => `<div class="rw"><h3>${esc(r.n)}</h3><span>${esc(rwText(r))}</span><b>${ar(r.c)} نقطة</b><button data-r="${esc(r.id)}" class="${S.rw === r.id ? 'g' : ''}" ${P < r.c ? 'disabled' : ''}>${S.rw === r.id ? 'متفعلة، دوس للإلغاء' : P < r.c ? 'نقطك لسه مش كفاية' : 'استخدمها في الحجز'}</button></div>`).join('');
-  $('hp').textContent = ME ? 'الكارت ده باسمك إنت بس.' : 'كارتك جاهز، ناقص اسمك عليه.'; $('mk').hidden = !!ME; $('out').hidden = !ME;
+  $('hp').textContent = ME ? 'الكارت ده باسمك إنت بس.' : 'كارتك جاهز، ناقص اسمك عليه.'; $('mk').hidden = !!ME; $('acc').textContent = ME ? 'حسابي' : 'دخول';
   cards();
 }
 function gal() {
@@ -109,7 +109,7 @@ async function load(first) {
 
 // ===== الكارت =====
 let mode = 'join', after = null;
-const card = (m, fn) => { mode = m; after = fn || null; const j = m === 'join'; $('ct').textContent = j ? 'اعمل كارت VIP' : 'ادخل بكارتك'; $('cnl').hidden = !j; $('cgo').textContent = j ? 'ثبّت اسمي على الكارت' : 'ادخل'; $('csw').textContent = j ? 'عندي كارت قبل كده' : 'لسه ماعنديش كارت'; $('cnt').textContent = j ? 'الاسم بيتثبت ومش هيتغير بعد كده، فراجعه كويس. الرقم السري من ٤ أرقام أو أكتر، وبيه تفتح كارتك من أي جهاز.' : 'نسيت الرقم السري؟ كلّم الصالون يعمل لك واحد جديد.'; $('cpin').autocomplete = j ? 'new-password' : 'current-password'; $('cerr').textContent = ''; if (!$('dlg').open) $('dlg').showModal(); };
+const card = (m, fn) => { mode = m; after = fn || null; const j = m === 'join'; $('ct').textContent = j ? 'حساب جديد وكارت VIP' : 'ادخل بحسابك'; $('cnl').hidden = !j; $('cgo').textContent = j ? 'اعمل حسابي' : 'ادخل'; $('csw').textContent = j ? 'عندي حساب، ادخل' : 'اعمل حساب جديد'; $('cnt').textContent = j ? 'الاسم بيتثبت ومش هيتغير بعد كده، فراجعه كويس. الرقم السري من ٤ أرقام أو أكتر، وبيه تدخل حسابك من أي جهاز.' : 'نسيت الرقم السري؟ كلّم الصالون يعمل لك واحد جديد.'; $('cpin').autocomplete = j ? 'new-password' : 'current-password'; $('cerr').textContent = ''; if (!$('dlg').open) $('dlg').showModal(); };
 $('cform').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('cgo'); b.disabled = true; $('cerr').textContent = '';
   try {
@@ -122,6 +122,8 @@ $('csw').onclick = () => card(mode === 'join' ? 'login' : 'join', after);
 $('cx').onclick = () => $('dlg').close();
 $('dlg').addEventListener('close', () => cards());
 $('cname').addEventListener('input', e => cards(e.target.value.trim() || 'اسمك هنا'));
+
+$('pf').addEventListener('submit', async e => { e.preventDefault(); try { await call('pin', { old: $('p1').value, pin: $('p2').value }); $('ad').close(); toast('الرقم السري اتغيّر.'); } catch (x) { $('perr').textContent = x.message; } });
 
 async function book() {
   const c = calc(), m = !S.s.length ? 'اختار خدمة الأول.' : S.t === null ? 'اختار الساعة.' : '';
@@ -141,9 +143,11 @@ document.addEventListener('click', async e => {
   if (D.pick) { S.cut = D.pick; draw(); location.hash = 'book'; return; }
   if (D.go) { S.s = [D.go]; draw(); location.hash = 'book'; return; }
   if (b.id === 'mk') return card('join');
+  if (b.id === 'acc') { if (!ME) return card('login'); $('an').textContent = ME.name + '، ' + ar(ME.points) + ' نقطة'; $('ap').textContent = ME.phone; $('p1').value = $('p2').value = $('perr').textContent = ''; return $('ad').showModal(); }
+  if (b.id === 'axx') return $('ad').close();
   if (b.id === 'send') return book();
   if (b.id === 'retry') return load(!S.d);
-  if (b.id === 'out') { try { await call('logout', {}); } catch { } token = null; ME = null; done = null; S.rw = null; store.set('vip-token', null); return draw(); }
+  if (b.id === 'out') { try { await call('logout', {}); } catch { } token = null; ME = null; done = null; S.rw = null; store.set('vip-token', null); $('ad').close(); return draw(); }
   if (D.x) { if (armed !== D.x) { armed = D.x; b.textContent = 'متأكد؟ الغي'; return; } armed = 0; b.disabled = true; try { await call('cancel', { id: +D.x }); done = null; toast('الحجز اتلغى.'); } catch (x) { toast(x.message); } return load(); }
   if (b.id === 'take') { const go = async () => { b.disabled = true; try { const had = ME.ticket; await call(had ? 'leave' : 'queue', {}); just = !had; } catch (x) { toast(x.message); } await load(); }; return ME ? go() : card('join', () => { if (!ME.ticket) go(); }); }
   if (D.s !== undefined) S.s = S.s.includes(D.s) ? S.s.filter(x => x !== D.s) : [...S.s, D.s];

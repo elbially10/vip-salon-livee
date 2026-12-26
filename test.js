@@ -1,5 +1,5 @@
 // اختبار السيرفر كله على قاعدة بيانات مؤقتة
-import { spawn } from 'node:child_process'; import { rmSync } from 'node:fs'; import assert from 'node:assert/strict'; import { cairo } from './src/api.js';
+import { spawn } from 'node:child_process'; import { rmSync } from 'node:fs'; import assert from 'node:assert/strict'; import { cairo, api } from './src/api.js';
 const F = '/tmp/vip-test.db'; for (const x of ['', '-wal', '-shm']) rmSync(F + x, { force: true });
 const p = spawn(process.execPath, ['node-server.js'], { env: { ...process.env, DB_FILE: F, PORT: 3911, ADMIN_PASSWORD: 'test-admin-pass' }, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise(r => p.stdout.once('data', r));
 const B = 'http://127.0.0.1:3911', c = async (path, body, t) => { const r = await fetch(B + '/api/' + path, { method: body ? 'POST' : 'GET', headers: t ? { authorization: 'Bearer ' + t } : {}, body: body && JSON.stringify(body) }); return { s: r.status, ...await r.json() }; };
@@ -25,12 +25,37 @@ try {
   const us = (await c('admin/users?q=' + encodeURIComponent('محمود'), null, ad)).users; ok('بحث', us.length === 1); await c('admin/user', { id: us[0].id, points: 100 }, ad);
   const rb = await c('book', { ...bk, s: 1200, reward: 'ten' }, a.token); ok('خصم', rb.total === 171 && (await c('me', null, a.token)).points === 0); await c('cancel', { id: rb.id }, a.token); ok('النقط رجعت', (await c('me', null, a.token)).points === 100);
   ok('الميعاد فضي', (await c('book', { ...bk, s: 1200 }, b.token)).s === 200);
-  ok('أسعار غلط', (await c('admin/settings', { services: [{ n: 'قص', p: -5, m: 30 }] }, ad)).s === 400); const ns = await c('admin/settings', { services: [{ id: 'cut', n: 'قص شعر', p: 80, m: 30 }], barbers: ['أحمد', 'كريم'] }, ad); ok('أسعار', ns.sample === false && (await c('state')).services[0].p === 80);
+  ok('أسعار غلط', (await c('admin/settings', { services: [{ n: 'قص', p: -5, m: 30 }] }, ad)).s === 400); const ns = await c('admin/settings', { services: [{ id: 'cut', n: 'قص شعر', p: 80, m: 30 }] }, ad); ok('أسعار', ns.sample === false && (await c('state')).services[0].p === 80);
+  // حسابات الحلاقين
+  const sf = (o, t = ad) => c('admin/staff', o, t);
+  ok('حساب حلاق', (await sf({ old: 'حلاق ١', name: 'أحمد', phone: '01533333333', pin: '1111' })).ok && (await sf({ name: 'كريم', phone: '01544444444', pin: '2222' })).ok); ok('رقم متكرر', (await sf({ name: 'سيد', phone: '01533333333', pin: '1111' })).s === 409 && (await sf({ name: 'سيد', phone: '01555555555' })).s === 400);
+  ok('الحلاقين في الموقع', (await c('state')).barbers.join() === 'أحمد,كريم' && !JSON.stringify(await c('state')).includes('01533333333'));
+  const h1 = (await c('admin/stafflogin', { phone: '01533333333', pin: '1111' })).token, h2 = (await c('admin/stafflogin', { phone: '01544444444', pin: '2222' })).token; ok('دخول حلاق', h1 && h2 && (await c('admin/stafflogin', { phone: '01533333333', pin: '9999' })).s === 401);
+  ok('الحجوزات القديمة اتنقلت مع الاسم', (await c('admin/day?day=' + day, null, h1)).bookings.length >= 2 && (await c('admin/day?day=' + day, null, h2)).bookings.length === 0);
+  const kb = await c('book', { services: ['cut'], day, s: 660, barber: 'كريم' }, a.token); ok('حجز لكريم', kb.s === 200 && (await c('admin/day?day=' + day, null, h2)).bookings.length === 1 && !(await c('admin/day?day=' + day, null, h1)).bookings.some(x => x.id === kb.id));
+  ok('حلاق يمس حجز غيره', (await c('admin/booking', { id: kb.id, status: 'ok' }, h1)).s === 404 && (await c('admin/booking', { id: kb.id, status: 'ok' }, h2)).ok);
+  for (const [p, o] of [['admin/settings', { services: [] }], ['admin/users'], ['admin/user', { id: 1, points: 999 }], ['admin/cutdel', { id: 1 }], ['admin/staff'], ['admin/staff', { name: 'هكر', phone: '01566666666', pin: '1234' }], ['admin/staffdel', { name: 'كريم' }]]) ok('ممنوع على الحلاق ' + p, (await c(p, o, h1)).s === 403);
+  ok('حلاق مش زبون وزبون مش حلاق', (await c('me', null, h1)).s === 401 && (await c('admin/day', null, a.token)).s === 401 && (await c('admin/who', null, h1)).role === 'staff' && !(await c('admin/who', null, h1)).key.includes('{'));
+  ok('مسح حلاق عليه حجز', (await c('admin/staffdel', { name: 'كريم' }, ad)).s === 409); await c('admin/booking', { id: kb.id, status: 'off' }, ad); ok('مسح حلاق', (await c('admin/staffdel', { name: 'كريم' }, ad)).ok && (await c('admin/day', null, h2)).s === 401);
+  ok('رقم الحلاق السري', (await c('admin/mypin', { old: '0000', pin: '5555' }, h1)).s === 400 && (await c('admin/mypin', { old: '1111', pin: '5555' }, h1)).ok && (await c('admin/stafflogin', { phone: '01533333333', pin: '5555' })).token);
+  ok('رقم الزبون السري', (await c('pin', { old: '0000', pin: '7777' }, b.token)).s === 400 && (await c('pin', { old: '4321', pin: '7777' }, b.token)).ok && (await c('login', { phone: '01022222222', pin: '7777' })).token);
+  ok('إشعار لعنوان غريب', (await c('admin/push', { ep: 'https://evil.example/x' }, h1)).s === 400 && (await c('admin/push', { ep: 'https://fcm.googleapis.com.evil.com/x' }, h1)).s === 400);
   await c('admin/settings', { shop: { ...st.shop, open: 0, close: 1440 } }, ad);
   const t2 = await Promise.all([c('queue', {}, a.token), c('queue', {}, b.token), c('admin/walkin', { name: 'زبون' }, ad)]); ok('دور', t2.every(x => x.s === 200)); ok('دور مرتين', (await c('queue', {}, a.token)).s === 409); ok('أرقام مختلفة', new Set((await c('state')).queue.wait).size === 3);
   await c('admin/next', {}, ad); ok('نداء', (await c('state')).queue.now === 1);
   const jpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='; ok('صورة', (await c('admin/cut', { name: 'قصة جديدة', note: '', img: jpg }, ad)).ok && (await c('admin/cut', { name: 'x x', img: 'data:text/html;base64,PGI+' }, ad)).s === 400); const im = (await c('state')).cuts[0]; ok('عرض الصورة', (await fetch(B + im.img)).headers.get('content-type') === 'image/jpeg');
   ok('دخول', (await c('login', { phone: '01011111111', pin: '1234' })).token); for (let i = 0; i < 6; i++) await c('login', { phone: '01011111111', pin: '0000' }); ok('قفل التخمين', (await c('login', { phone: '01011111111', pin: '1234' })).s === 429);
   ok('ملفات السيرفر مقفولة', (await fetch(B + '/..%2fsrc%2fapi.js')).status === 404 && (await fetch(B + '/_headers')).status === 404);
+  // الإشعار: توقيع صحيح، ولصاحب الحجز بس
+  const { open } = await import('./src/node-db.js'), G = '/tmp/vip-push.db'; for (const x of ['', '-wal', '-shm']) rmSync(G + x, { force: true });
+  const sent = [], waits = [], env = { DB: open(G), ADMIN_PASSWORD: 'test-admin-pass', PUSH_FETCH: async (u, o) => { sent.push([u, o]); return new Response(null, { status: u.endsWith('dead') ? 410 : 201 }); } };
+  const d2 = async (path, body, t) => (await api(new Request('https://vip.test/api/' + path, { method: body ? 'POST' : 'GET', headers: t ? { authorization: 'Bearer ' + t } : {}, body: body && JSON.stringify(body) }), env, 'x', p => waits.push(p))).json();
+  const A = (await d2('admin/login', { password: 'test-admin-pass' })).token; await d2('admin/staff', { old: 'حلاق ١', name: 'أحمد', phone: '01533333333', pin: '1111' }, A); await d2('admin/staff', { name: 'كريم', phone: '01544444444', pin: '2222' }, A);
+  const s1 = (await d2('admin/stafflogin', { phone: '01533333333', pin: '1111' })).token, s2 = (await d2('admin/stafflogin', { phone: '01544444444', pin: '2222' })).token;
+  await d2('admin/push', { ep: 'https://fcm.googleapis.com/fcm/send/ahmed' }, s1); await d2('admin/push', { ep: 'https://fcm.googleapis.com/fcm/send/dead' }, s2);
+  const cu = (await d2('join', { name: 'زبون', phone: '01011111111', pin: '1234' })).token; await d2('book', { services: ['cut'], day, s: 900, barber: 'أحمد' }, cu); await Promise.all(waits); ok('الإشعار لأحمد بس', sent.length === 1 && sent[0][0].endsWith('ahmed'));
+  const [, T, K] = sent[0][1].headers.authorization.match(/^vapid t=(.+), k=(.+)$/), [hh, pp, ss] = T.split('.'), raw = x => Buffer.from(x, 'base64url'), pk = await crypto.subtle.importKey('raw', raw(K), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  ok('توقيع الإشعار', await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pk, raw(ss), new TextEncoder().encode(hh + '.' + pp)) && JSON.parse(raw(pp)).aud === 'https://fcm.googleapis.com');
+  await d2('book', { services: ['cut'], day, s: 900, barber: 'كريم' }, cu); await Promise.all(waits); await d2('book', { services: ['cut'], day, s: 1000 - 40, barber: 'كريم' }, cu); await Promise.all(waits); ok('الجهاز الميت بيتشال', sent.length === 2);
   console.log('نجح ' + n + ' اختبار');
 } finally { p.kill(); }

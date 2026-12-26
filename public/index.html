@@ -40,7 +40,7 @@ header .in{display:flex;align-items:center;gap:20px;min-height:46px}
 header b{font:700 34px/1 'Bodoni Moda',Didot,serif;letter-spacing:2px;color:transparent;background:linear-gradient(100deg,#f0bfa3 40%,#fff 50%,#f0bfa3 60%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 4s linear infinite;margin-left:auto}
 header a{color:var(--ivory);text-decoration:none;padding:10px 4px}
 header .btn{padding:8px 18px;color:var(--ink)}
-@media(max-width:759px){header a{display:none!important}header .in{justify-content:center}header b{margin:0}}
+#acc{padding:8px 16px}@media(max-width:759px){header a{display:none!important}}
 #tabs{position:fixed;inset:auto 0 0;z-index:6;display:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 #tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:13px;line-height:1.3}
 #tabs::before{content:"";position:absolute;top:-1px;inset-inline-start:0;width:20%;height:3px;background:var(--gold);transform:translateX(calc(var(--t,0)*-100%));transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
@@ -49,7 +49,7 @@ header .btn{padding:8px 18px;color:var(--ink)}
 #tabs a[aria-current]{color:var(--gold);font-weight:800}
 @media(max-width:759px){#tabs{display:flex}}
 </style>
-<header><div class="in"><b dir="ltr">VIP</b><a href="#cuts">القصات</a><a href="#services">الخدمات</a><a href="#queue">الدور</a><a href="#points">النقط</a><a href="#contact">العنوان</a><a class="btn g" href="#book">احجز</a></div></header>
+<header><div class="in"><b dir="ltr">VIP</b><a href="#cuts">القصات</a><a href="#services">الخدمات</a><a href="#queue">الدور</a><a href="#points">النقط</a><a href="#contact">العنوان</a><a class="btn g" href="#book">احجز</a><button type="button" id="acc">دخول</button></div></header>
 <main>
 <style>
 .vc{container-type:inline-size;width:100%;max-width:470px;margin:auto;perspective:1100px;color:#3b1710}
@@ -184,7 +184,7 @@ footer{padding:22px max(5vw,16px);text-align:center;color:var(--mute);border-top
 <div class="stripe" data-v="home"></div>
 <section class="band" id="contact" data-v="home"><div class="in"><div><h3>العنوان</h3><p id="addr"></p></div><div><h3>المواعيد</h3><p id="hrs"></p></div><div><h3>للحجز</h3><a id="wa" class="lk" href="#contact" target="_blank" rel="noopener" dir="ltr" style="display:inline-block;padding:8px 0"></a></div></div></section>
 </main>
-<footer><button id="inst" class="btn g" hidden>نزّل الأبلكيشن على موبايلك</button><button id="out" hidden>اخرج من كارتي</button><p data-v="home" id="nmf">مركز تجميل VIP للرجال. أحدث قصات الشعر العالمية، حلاقة وتصفيف وعناية كاملة.</p><p dir="ltr" class="by">Designed By <b>Mahmoud Elbialy</b><br><a href="tel:+201063468432">01063468432</a></p></footer>
+<footer><button id="inst" class="btn g" hidden>نزّل الأبلكيشن على موبايلك</button><a href="/admin" class="lk" style="display:block;padding:8px">دخول الحلاقين</a><p data-v="home" id="nmf">مركز تجميل VIP للرجال. أحدث قصات الشعر العالمية، حلاقة وتصفيف وعناية كاملة.</p><p dir="ltr" class="by">Designed By <b>Mahmoud Elbialy</b><br><a href="tel:+201063468432">01063468432</a></p></footer>
 <style>
 #toast{position:fixed;inset:auto 16px 96px;margin:auto;max-width:440px;background:var(--ivory);color:var(--ink);padding:14px;border-radius:12px;text-align:center;font-weight:600;z-index:8;opacity:0;visibility:hidden;transform:translateY(20px);transition:.25s}#toast.on{opacity:1;visibility:visible;transform:none}
 #off{position:fixed;inset:70px 16px auto;margin:auto;max-width:440px;background:var(--gold);color:var(--ink);padding:14px;border-radius:12px;z-index:8;text-align:center;font-weight:600}#off button{border-color:var(--ink);color:var(--ink);margin-top:8px}footer button{margin:0 6px 12px}
@@ -194,6 +194,9 @@ footer{padding:22px max(5vw,16px);text-align:center;color:var(--mute);border-top
 <label id="cnl">الاسم على الكارت<input id="cname" maxlength="40" autocomplete="name"></label><label>رقم الموبايل<input id="cphone" type="tel" inputmode="tel" autocomplete="username" dir="ltr" style="text-align:right"></label><label>رقم سري<input id="cpin" type="password" inputmode="numeric" maxlength="8" dir="ltr" style="text-align:right"></label>
 <p id="cerr" role="alert"></p><p class="note" id="cnt" style="margin-bottom:14px"></p><div class="cta"><button id="cgo" class="btn g"></button><button type="button" id="cx">إلغاء</button></div><button type="button" id="csw" style="width:100%;margin-top:10px"></button></form></dialog>
 <div id="toast" role="status"></div><div id="off" role="alert" hidden><span id="offt"></span><br><button id="retry">جرّب تاني</button></div>
+<dialog id="ad" aria-labelledby="at"><h3 id="at">حسابي</h3><p id="an" style="font-weight:600"></p><p id="ap" dir="ltr" style="text-align:right;color:var(--mute);margin-bottom:14px"></p>
+<form id="pf"><label>الرقم السري القديم<input id="p1" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" dir="ltr" style="text-align:right"></label><label>الرقم السري الجديد<input id="p2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" dir="ltr" style="text-align:right"></label><p id="perr" role="alert" style="color:#ffb4a6;font-weight:600"></p><button style="width:100%">غيّر الرقم السري</button></form>
+<div class="cta" style="margin-top:12px"><button type="button" class="btn g" id="axx">تمام</button><button type="button" id="out">خروج من الحساب</button></div></dialog>
 <nav id="tabs" aria-label="أقسام الأبلكيشن">
 <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>الرئيسية</a>
 <a href="#cuts"><svg viewBox="0 0 24 24"><path d="M8.5 15.5L19 3M15.5 15.5L5 3"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="18" r="3"/></svg>القصات</a>

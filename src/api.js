@@ -10,6 +10,8 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS t_one ON tickets(day,uid) WHERE uid IS NOT NULL AND status IN('wait','on')`,
   `CREATE TABLE IF NOT EXISTS cuts(id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL, img TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS imgs(id TEXT PRIMARY KEY, b64 TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS staff(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, phone TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, pin TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS subs(ep TEXT PRIMARY KEY, uid INTEGER NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS hits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEGER NOT NULL)`
 ];
 const DEFAULTS = {
@@ -57,7 +59,33 @@ async function init(db) {
   }
 }
 
-export async function api(req, env, ip) {
+// إشعارات الموبايل (Web Push من غير محتوى، والنص موجود في sw.js)
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const PUSH = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//;
+async function vapid(db) {
+  const get = () => db.prepare(`SELECT v FROM kv WHERE k='vapid'`).first();
+  let r = await get();
+  if (!r) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    await db.prepare(`INSERT OR IGNORE INTO kv VALUES('vapid',?)`).bind(JSON.stringify({ pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)), key: await crypto.subtle.exportKey('jwk', k.privateKey) })).run();
+    r = await get();
+  }
+  return JSON.parse(r.v);
+}
+async function notify(db, env, barber, origin) {
+  const l = (await db.prepare(`SELECT ep FROM subs WHERE uid=0 OR uid=(SELECT -id FROM staff WHERE name=?) LIMIT 20`).bind(barber).all()).results; if (!l.length) return;
+  const v = await vapid(db), key = await crypto.subtle.importKey('jwk', v.key, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), j = o => b64u(enc.encode(JSON.stringify(o)));
+  await Promise.all(l.map(async ({ ep }) => {
+    try {
+      const h = j({ typ: 'JWT', alg: 'ES256' }) + '.' + j({ aud: new URL(ep).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: origin });
+      const sig = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(h)));
+      const r = await (env.PUSH_FETCH || fetch)(ep, { method: 'POST', headers: { authorization: `vapid t=${h}.${sig}, k=${v.pub}`, ttl: '43200', urgency: 'high' } });
+      if (r.status === 404 || r.status === 410) await db.prepare(`DELETE FROM subs WHERE ep=?`).bind(ep).run();
+    } catch (e) { console.error('push', e?.message); }
+  }));
+}
+
+export async function api(req, env, ip, later = p => p) {
   const db = env.DB, url = new URL(req.url), path = url.pathname, now = Date.now();
   const one = (q, ...a) => db.prepare(q).bind(...a).first();
   const all = async (q, ...a) => (await db.prepare(q).bind(...a).all()).results;
@@ -67,6 +95,7 @@ export async function api(req, env, ip) {
   const hit = (k, mins) => run(`INSERT INTO hits VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN exp>?3 THEN n+1 ELSE 1 END, exp=CASE WHEN exp>?3 THEN exp ELSE ?2 END`, k, now + mins * 6e4, now);
   const session = async (uid, days) => { const t = rnd(32); await run(`INSERT INTO sessions VALUES(?,?,?)`, await sha(t), uid, now + days * 864e5); if (Math.random() < .05) { await run(`DELETE FROM sessions WHERE exp<?`, now); await run(`DELETE FROM hits WHERE exp<?`, now); } return t; };
   const who = async () => { const t = (req.headers.get('authorization') || '').replace(/^Bearer /, ''); return /^[0-9a-f]{64}$/.test(t) ? one(`SELECT h,uid FROM sessions WHERE h=? AND exp>?`, await sha(t), now) : null; };
+  const ping = barber => { later(notify(db, env, barber, url.origin).catch(e => console.error('push', e?.message))); };
   const settings = async () => JSON.parse((await one(`SELECT v FROM kv WHERE k='settings'`)).v);
 
   try {
@@ -90,7 +119,7 @@ export async function api(req, env, ip) {
       const name = txt(b.name, 40, 2), phone = phoneOf(b.phone), pin = pinOf(b.pin), salt = rnd(16);
       await hit('j' + ip, 60);
       const n = await run(`INSERT INTO users(phone,name,salt,pin,points,at) VALUES(?,?,?,?,0,?) ON CONFLICT(phone) DO NOTHING`, phone, name, salt, await kdf(pin, salt), now);
-      must(n, 'الرقم ده ليه كارت. ادخل بالرقم السري بتاعك.', 409);
+      must(n, 'الرقم ده ليه حساب. ادخل بالرقم السري بتاعك.', 409);
       return json({ token: await session((await one(`SELECT id FROM users WHERE phone=?`, phone)).id, 365) });
     }
     if (at === 'POST /api/login') {
@@ -111,17 +140,52 @@ export async function api(req, env, ip) {
         await run(`DELETE FROM hits WHERE k=?`, 'a' + ip);
         return json({ token: await session(0, 30) });
       }
-      const a = await who(); must(a && a.uid === 0, 'سجّل دخول الأول.', 401);
+      if (at === 'POST /api/admin/stafflogin') {
+        const phone = phoneOf(b.phone), pin = pinOf(b.pin);
+        await peek('s' + phone, 6); await peek('si' + ip, 30); await hit('s' + phone, 15); await hit('si' + ip, 15);
+        const u = await one(`SELECT id,salt,pin FROM staff WHERE phone=?`, phone), h = await kdf(pin, u?.salt || 'x');
+        must(u && same(h, u.pin), 'رقم الموبايل أو الرقم السري غلط.', 401);
+        await run(`DELETE FROM hits WHERE k=?`, 's' + phone);
+        return json({ token: await session(-u.id, 60) });
+      }
+      const a = await who(); must(a && a.uid <= 0, 'سجّل دخول الأول.', 401);
+      // الحلاق: حجوزاته والدور بس. أي حاجة تانية لصاحب الصالون
+      const W = a.uid < 0 ? await one(`SELECT id,name,phone FROM staff WHERE id=?`, -a.uid) : null; must(!a.uid || W, 'الحساب ده اتقفل.', 401);
+      const mine = W ? W.name : null;
+      must(!W || ['GET /api/admin/who', 'POST /api/admin/logout', 'GET /api/admin/day', 'POST /api/admin/booking', 'POST /api/admin/next', 'POST /api/admin/ticket', 'POST /api/admin/walkin', 'POST /api/admin/push', 'POST /api/admin/mypin'].includes(at), 'الصفحة دي لصاحب الصالون بس.', 403);
       const saveImg = async v => { must(typeof v === 'string' && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(v), 'الصورة لازم تكون JPG.'); const id = rnd(12) + '.jpg'; await run(`INSERT INTO imgs VALUES(?,?)`, id, v.slice(23)); return '/u/' + id; };
       const drop = i => i.startsWith('/u/') ? run(`DELETE FROM imgs WHERE id=?`, i.slice(3)) : 0;
       switch (at) {
-        case 'POST /api/admin/logout': await run(`DELETE FROM sessions WHERE h=?`, a.h); return json({ ok: 1 });
+        case 'POST /api/admin/logout': await run(`DELETE FROM sessions WHERE h=?`, a.h); if (typeof b.ep === 'string') await run(`DELETE FROM subs WHERE ep=? AND uid=?`, b.ep, a.uid); return json({ ok: 1 });
+        case 'GET /api/admin/who': return json({ role: W ? 'staff' : 'owner', name: mine, key: (await vapid(db)).pub });
+        case 'POST /api/admin/push': { must(typeof b.ep === 'string' && b.ep.length < 1000 && PUSH.test(b.ep), 'المتصفح ده مش بيدعم الإشعارات.'); await run(`INSERT INTO subs VALUES(?1,?2,?3) ON CONFLICT(ep) DO UPDATE SET uid=?2,at=?3`, b.ep, a.uid, now); await run(`DELETE FROM subs WHERE uid=?1 AND ep NOT IN(SELECT ep FROM subs WHERE uid=?1 ORDER BY at DESC LIMIT 5)`, a.uid); return json({ ok: 1 }); }
+        case 'POST /api/admin/mypin': { must(W, 'كلمة سر صاحب الصالون بتتغير من Cloudflare.'); await peek('sp' + W.id, 6); await hit('sp' + W.id, 15); const u = await one(`SELECT salt,pin FROM staff WHERE id=?`, W.id); must(same(await kdf(pinOf(b.old), u.salt), u.pin), 'الرقم السري القديم غلط.', 400); const salt = rnd(16); await run(`UPDATE staff SET salt=?,pin=? WHERE id=?`, salt, await kdf(pinOf(b.pin), salt), W.id); await run(`DELETE FROM sessions WHERE uid=? AND h!=?`, a.uid, a.h); return json({ ok: 1 }); }
+        case 'GET /api/admin/staff': { const s = await settings(), l = await all(`SELECT name,phone FROM staff`); return json({ staff: s.barbers.map(n => ({ name: n, phone: l.find(x => x.name === n)?.phone || '' })) }); }
+        case 'POST /api/admin/staff': {
+          const s = await settings(), name = txt(b.name, 30, 2), old = b.old ? txt(b.old, 30, 1) : ''; must(!old || s.barbers.includes(old), 'الحلاق ده مش موجود. حدّث الصفحة.', 404);
+          must(old || s.barbers.length < 15, 'وصلت لأقصى عدد حلاقين.'); must(name === old || !s.barbers.includes(name), 'فيه حلاق بنفس الاسم.');
+          const u = old ? await one(`SELECT * FROM staff WHERE name=?`, old) : null, phone = b.phone ? phoneOf(b.phone) : u ? u.phone : '';
+          must(u || !phone || b.pin, 'اكتب رقم سري للحلاق.'); must(!b.pin || phone, 'اكتب رقم موبايل الحلاق.');
+          must(!phone || !await one(`SELECT 1 x FROM staff WHERE phone=? AND id!=?`, phone, u ? u.id : 0), 'الرقم ده على حساب حلاق تاني.', 409);
+          const salt = b.pin ? rnd(16) : u?.salt, h = b.pin ? await kdf(pinOf(b.pin), salt) : u?.pin, q = [];
+          if (u) q.push(db.prepare(`UPDATE staff SET name=?,phone=?,salt=?,pin=? WHERE id=?`).bind(name, phone, salt, h, u.id)); else if (phone) q.push(db.prepare(`INSERT INTO staff(name,phone,salt,pin) VALUES(?,?,?,?)`).bind(name, phone, salt, h));
+          if (u && b.pin) q.push(db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(-u.id));
+          if (old && old !== name) q.push(db.prepare(`UPDATE bookings SET barber=? WHERE barber=?`).bind(name, old));
+          s.barbers = old ? s.barbers.map(n => n === old ? name : n) : [...s.barbers, name];
+          q.push(db.prepare(`UPDATE kv SET v=? WHERE k='settings'`).bind(JSON.stringify(s))); await db.batch(q); return json({ ok: 1 });
+        }
+        case 'POST /api/admin/staffdel': {
+          const s = await settings(), n = txt(b.name, 30, 1); must(s.barbers.includes(n), 'الحلاق ده مش موجود.', 404); must(s.barbers.length > 1, 'لازم يفضل حلاق واحد على الأقل.');
+          must(!await one(`SELECT 1 x FROM bookings WHERE barber=? AND day>=? AND status IN('new','ok')`, n, C.day), 'الحلاق ده عليه حجوزات جاية. خلّصها أو الغيها الأول.', 409);
+          const u = await one(`SELECT id FROM staff WHERE name=?`, n); s.barbers = s.barbers.filter(x => x !== n);
+          await db.batch([db.prepare(`UPDATE kv SET v=? WHERE k='settings'`).bind(JSON.stringify(s)), ...(u ? [db.prepare(`DELETE FROM staff WHERE id=?`).bind(u.id), db.prepare(`DELETE FROM sessions WHERE uid=?`).bind(-u.id), db.prepare(`DELETE FROM subs WHERE uid=?`).bind(-u.id)] : [])]); return json({ ok: 1 });
+        }
         case 'GET /api/admin/day': {
           const day = dayOf(url.searchParams.get('day') || C.day);
-          return json({ today: C.day, day, bookings: await all(`SELECT b.*,u.name,u.phone FROM bookings b JOIN users u ON u.id=b.uid WHERE b.day=? ORDER BY b.s,b.id`, day), coming: await all(`SELECT day,COUNT(*) n FROM bookings WHERE day>=? AND status IN('new','ok') GROUP BY day ORDER BY day LIMIT 20`, C.day), last: (await one(`SELECT COALESCE(MAX(id),0) m FROM bookings`)).m, queue: await all(`SELECT id,no,name,status FROM tickets WHERE day=? AND status!='left' ORDER BY no`, C.day) });
+          return json({ today: C.day, day, bookings: await all(`SELECT b.*,u.name,u.phone FROM bookings b JOIN users u ON u.id=b.uid WHERE b.day=?1 AND (?2 IS NULL OR b.barber=?2) ORDER BY b.s,b.id`, day, mine), coming: await all(`SELECT day,COUNT(*) n FROM bookings WHERE day>=?1 AND (?2 IS NULL OR barber=?2) AND status IN('new','ok') GROUP BY day ORDER BY day LIMIT 20`, C.day, mine), last: (await one(`SELECT COALESCE(MAX(id),0) m FROM bookings WHERE ?1 IS NULL OR barber=?1`, mine)).m, queue: await all(`SELECT id,no,name,status FROM tickets WHERE day=? AND status!='left' ORDER BY no`, C.day) });
         }
         case 'POST /api/admin/booking': {
-          const id = int(b.id, 1, 1e12), r = await one(`SELECT * FROM bookings WHERE id=?`, id); must(r, 'الحجز مش موجود.', 404);
+          const id = int(b.id, 1, 1e12), r = await one(`SELECT * FROM bookings WHERE id=?`, id); must(r && (!mine || r.barber === mine), 'الحجز مش موجود.', 404);
           const from = { ok: `('new')`, done: `('new','ok')`, off: `('new','ok')`, miss: `('new','ok')` }[b.status]; must(from, 'حالة مش معروفة.');
           must(await run(`UPDATE bookings SET status=? WHERE id=? AND status IN${from}`, b.status, id), 'الحجز ده اتقفل قبل كده.', 409);
           if (b.status === 'done') await run(`UPDATE users SET points=points+? WHERE id=?`, Math.floor(r.total / 10), r.uid);
@@ -138,7 +202,6 @@ export async function api(req, env, ip) {
           const s = await settings(), arr = (v, max) => { must(Array.isArray(v) && v.length && v.length <= max, 'القايمة مش مظبوطة.'); return v; };
           if (b.shop) { const o = int(b.shop.open, 0, 1410), c = int(b.shop.close, 30, 1440); must(c > o, 'ميعاد القفل لازم يكون بعد الفتح.'); const cl = b.shop.closed; must(Array.isArray(cl) && cl.length < 7 && cl.every(d => Number.isInteger(d) && d >= 0 && d < 7), 'الإجازات مش مظبوطة.'); s.shop = { name: txt(b.shop.name, 60, 2), phone: phoneOf(b.shop.phone), address: txt(b.shop.address, 120), open: o, close: c, closed: [...new Set(cl)] }; }
           if (b.services) { s.services = arr(b.services, 40).map(v => ({ id: /^[a-z0-9]{1,12}$/.test(v?.id) ? v.id : 's' + rnd(4), n: txt(v?.n, 40, 2), p: int(v?.p, 0, 100000), m: int(v?.m, 5, 480) })); must(new Set(s.services.map(v => v.id)).size === s.services.length, 'فيه خدمة متكررة.'); s.sample = false; }
-          if (b.barbers) { s.barbers = arr(b.barbers, 15).map(v => txt(v, 30, 2)); must(new Set(s.barbers).size === s.barbers.length, 'فيه اسم حلاق متكرر.'); }
           if (b.rewards) { must(Array.isArray(b.rewards) && b.rewards.length <= 10, 'المكافآت مش مظبوطة.'); s.rewards = b.rewards.map(v => ({ id: /^[a-z0-9]{1,12}$/.test(v?.id) ? v.id : 'r' + rnd(4), n: txt(v?.n, 40, 2), c: int(v?.c, 1, 100000), pct: int(v?.pct ?? 0, 0, 100), free: s.services.some(x => x.id === v?.free) ? v.free : '' })); }
           await run(`UPDATE kv SET v=? WHERE k='settings'`, JSON.stringify(s)); return json(s);
         }
@@ -162,9 +225,10 @@ export async function api(req, env, ip) {
     }
 
     // ===== الزبون =====
-    const me = await who(); must(me && me.uid > 0, 'اعمل كارتك أو ادخل الأول.', 401);
+    const me = await who(); must(me && me.uid > 0, 'ادخل بحسابك الأول.', 401);
     const uid = me.uid;
     if (at === 'POST /api/logout') { await run(`DELETE FROM sessions WHERE h=?`, me.h); return json({ ok: 1 }); }
+    if (at === 'POST /api/pin') { await peek('p' + uid, 6); await hit('p' + uid, 15); const u = await one(`SELECT salt,pin FROM users WHERE id=?`, uid); must(u && same(await kdf(pinOf(b.old), u.salt), u.pin), 'الرقم السري القديم غلط.'); const salt = rnd(16); await run(`UPDATE users SET salt=?,pin=? WHERE id=?`, salt, await kdf(pinOf(b.pin), salt), uid); await run(`DELETE FROM sessions WHERE uid=? AND h!=?`, uid, me.h); return json({ ok: 1 }); }
     if (at === 'GET /api/me') {
       const u = await one(`SELECT name,phone,points FROM users WHERE id=?`, uid); must(u, 'ادخل من جديد.', 401);
       return json({ ...u, bookings: await all(`SELECT id,day,s,e,barber,what,cut,reward,total,status FROM bookings WHERE uid=? AND (day>=? OR status='done') ORDER BY CASE WHEN status IN('new','ok') THEN 0 ELSE 1 END, day DESC, s DESC LIMIT 12`, uid, C.day), ticket: await one(`SELECT no,status FROM tickets WHERE day=? AND uid=? AND status IN('wait','on')`, C.day, uid) });
@@ -192,14 +256,14 @@ export async function api(req, env, ip) {
         }
         must(id, 'الميعاد ده لسه محجوز حالًا. اختار ميعاد تاني.', 409);
       } catch (e) { if (cost && !id) await run(`UPDATE users SET points=points+? WHERE id=?`, cost, uid); throw e; }
-      return json({ id, barber: got, total: sub - off });
+      ping(got); return json({ id, barber: got, total: sub - off });
     }
     if (at === 'POST /api/cancel') {
-      const r = await one(`SELECT cost,day,s FROM bookings WHERE id=? AND uid=?`, int(b.id, 1, 1e12), uid); must(r, 'الحجز مش موجود.', 404);
+      const r = await one(`SELECT cost,day,s,barber FROM bookings WHERE id=? AND uid=?`, int(b.id, 1, 1e12), uid); must(r, 'الحجز مش موجود.', 404);
       must(r.day > C.day || (r.day === C.day && r.s > C.min), 'الميعاد عدّى خلاص.');
       must(await run(`UPDATE bookings SET status='off' WHERE id=? AND uid=? AND status IN('new','ok')`, b.id, uid), 'الحجز ده اتقفل قبل كده.', 409);
       if (r.cost) await run(`UPDATE users SET points=points+? WHERE id=?`, r.cost, uid);
-      return json({ ok: 1 });
+      ping(r.barber); return json({ ok: 1 });
     }
     if (at === 'POST /api/queue') {
       const s = await settings(); must(!s.shop.closed.includes(dow(C.day)) && C.min >= s.shop.open && C.min < s.shop.close, 'الدور بيفتح في مواعيد الشغل بس.');
